@@ -1,0 +1,846 @@
+:root {
+  /* Proporción de la imagen de portada (678 × 821) */
+  --page-ratio: 0.8258;
+  --page-h: min(88vh, calc(44vw / var(--page-ratio)));
+  --page-w: calc(var(--page-h) * var(--page-ratio));
+  --paper: #f6f1e7;
+  /* Fondo de las páginas interiores */
+  --page-bg: #fe3908;
+  --ink: #2a211c;
+  --ember: #ffb347;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #3a1712 0%, #170b09 55%, #080404 100%);
+  color: var(--paper);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  user-select: none;
+}
+
+/* ---------- Escenario ---------- */
+
+.stage {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Magazine.tsx mueve la revista y dobla las hojas cuadro a cuadro; aquí no hay transiciones. */
+.book {
+  position: relative;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  cursor: grab;
+  touch-action: none;
+}
+
+.book--grabbing {
+  cursor: grabbing;
+}
+
+/* ---------- Hojas ---------- */
+/* Cada hoja tiene dos caras: el anverso descansa a la derecha y el reverso a la izquierda. */
+
+.sheet {
+  display: contents;
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.leaf--front {
+  left: 50%;
+}
+.leaf--back {
+  left: 0;
+}
+
+/* La parte levantada de la hoja proyecta sombra sobre lo que tiene debajo */
+.leaf--folding {
+  filter: drop-shadow(0 0 calc(var(--page-w) * 0.035) rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page-bg);
+  color: var(--ink);
+  container-type: inline-size;
+  box-shadow: 0 1.2vh 4vh rgba(0, 0, 0, 0.55);
+  transform-origin: 0 0;
+}
+
+/* Luz y sombra del papel curvado junto al pliegue; Magazine.tsx la ubica y la gira */
+.page__curl {
+  position: absolute;
+  z-index: 3;
+  height: 400cqw;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.06) 14%,
+    rgba(255, 255, 255, 0.3) 34%,
+    rgba(255, 255, 255, 0.1) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Sombra del lomo */
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.page--front::after {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 6%);
+}
+.page--back::after {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 6%);
+}
+
+/* ---------- Navegación ---------- */
+
+.nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ember);
+  font-size: 2rem;
+  line-height: 1;
+  padding-bottom: 0.3rem;
+  cursor: pointer;
+  transition: opacity 0.3s, background 0.3s;
+}
+.nav:hover:not(:disabled) {
+  background: rgba(255, 179, 71, 0.2);
+}
+.nav:disabled {
+  opacity: 0;
+  cursor: default;
+}
+.nav--prev {
+  left: 1.5vw;
+}
+.nav--next {
+  right: 1.5vw;
+}
+
+/* Índice (tres rayitas) y botón de inicio, arriba a la izquierda */
+.tools {
+  position: fixed;
+  top: 2vh;
+  left: 1.5vw;
+  z-index: 110;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tool {
+  width: 2.8rem;
+  height: 2.8rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ember);
+  cursor: pointer;
+  transition: opacity 0.3s, background 0.3s;
+}
+.tool:hover:not(:disabled),
+.tool[aria-expanded='true'] {
+  background: rgba(255, 179, 71, 0.2);
+}
+.tool:focus-visible,
+.index__item:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+.tool:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tool svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.tool__bars {
+  display: grid;
+  gap: 0.28rem;
+  width: 1.15rem;
+}
+.tool__bars span {
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.index {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  width: min(24rem, 90vw);
+  max-height: calc(96vh - 4.5rem);
+  overflow-y: auto;
+  padding: 1rem 0.6rem 0.6rem;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  border-radius: 0.5rem;
+  background: rgba(18, 8, 6, 0.96);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+}
+
+.index__title {
+  margin: 0 0.6rem 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 179, 71, 0.3);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+
+.index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.index__item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.index__item:hover {
+  background: rgba(255, 179, 71, 0.16);
+}
+.index__item--current {
+  color: var(--ember);
+}
+.index__name {
+  flex: 1;
+}
+.index__page {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  color: rgba(246, 241, 231, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  position: fixed;
+  bottom: 1.6vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 231, 0.55);
+  pointer-events: none;
+}
+
+/* ---------- Portada ---------- */
+/* Una sola página: título arriba a la izquierda sobre la imagen y el resto en una franja
+   horizontal pegada al borde derecho. Las medidas usan cqw (1cqw = 1% del ancho de la página). */
+
+.cover {
+  position: absolute;
+  inset: 0;
+  color: #fff6e6;
+}
+
+.cover__image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  /* Colores más vivos */
+  filter: saturate(1.3) contrast(1.08) brightness(1.04);
+}
+
+/* Penumbra tras el título y realce cálido sobre el camino */
+.cover__image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 42% at 0% 0%, rgba(10, 3, 2, 0.6) 0%, rgba(10, 3, 2, 0) 100%),
+    radial-gradient(
+      ellipse 60% 34% at 50% 92%,
+      rgba(255, 196, 120, 0.3) 0%,
+      rgba(255, 150, 70, 0.1) 55%,
+      rgba(255, 150, 70, 0) 100%
+    );
+  pointer-events: none;
+}
+
+/* Contraportada: sin la penumbra del título */
+.cover__image--plain::after {
+  display: none;
+}
+
+.cover__title {
+  position: absolute;
+  top: 7cqw;
+  left: 7cqw;
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 9.2cqw;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  /* Una palabra por línea */
+  width: min-content;
+  text-shadow:
+    0 0.3cqw 1cqw rgba(0, 0, 0, 0.75),
+    0 0 3cqw rgba(255, 120, 30, 0.6);
+}
+
+.cover__saga {
+  display: block;
+  margin-bottom: 1.5cqw;
+  font-weight: 500;
+  font-size: 4.6cqw;
+  letter-spacing: 0.9em;
+  color: var(--ember);
+}
+
+.cover__band {
+  position: absolute;
+  right: 0;
+  /* Termina sobre el horizonte: el camino queda libre */
+  bottom: 27cqw;
+  width: 82cqw;
+  padding: 2.4cqw 5cqw 2.4cqw 4.5cqw;
+  background: linear-gradient(to right, rgba(14, 5, 3, 0.62), rgba(14, 5, 3, 0.84));
+  border-left: 0.5cqw solid var(--ember);
+  box-shadow: 0 1cqw 4cqw rgba(0, 0, 0, 0.45);
+}
+
+.cover__byline {
+  margin: 0 0 1.5cqw;
+  padding-bottom: 1.4cqw;
+  border-bottom: 1px solid rgba(255, 179, 71, 0.4);
+  font-family: 'Cinzel', serif;
+  font-weight: 500;
+  font-size: 2.1cqw;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffe2b0;
+}
+
+.cover__tomos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3cqw;
+}
+
+.cover__tomo-label {
+  display: block;
+  margin-bottom: 0.5cqw;
+  font-family: 'Cinzel', serif;
+  font-size: 1.9cqw;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ember);
+}
+
+.cover__tomo-title {
+  display: block;
+  font-size: 2.9cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cover__url {
+  margin: 1.6cqw 0 0;
+  font-family: 'Cinzel', serif;
+  font-size: 2.2cqw;
+  letter-spacing: 0.24em;
+  text-align: right;
+  color: #ffe2b0;
+}
+
+.cover__url a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.cover__url a:hover,
+.cover__url a:focus-visible {
+  color: var(--ember);
+  text-shadow: 0 0 2cqw rgba(255, 150, 60, 0.7);
+  outline: none;
+}
+
+/* ---------- Página en blanco ---------- */
+
+.blank-page {
+  position: absolute;
+  inset: 0;
+}
+
+.blank-page__folio {
+  position: absolute;
+  bottom: 4cqw;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 2.6cqw;
+  color: rgba(42, 33, 28, 0.45);
+}
+
+/* ---------- Introducción (página 2) ---------- */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10cqw 10cqw 12cqw;
+  color: #1d0a05;
+}
+
+.intro__title {
+  margin: 0 0 5cqw;
+  padding-bottom: 3cqw;
+  border-bottom: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 7cqw;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.intro__body p {
+  margin: 0 0 2.6cqw;
+  font-size: 3.5cqw;
+  font-weight: 600;
+  line-height: 1.36;
+}
+
+/* Capitular */
+.intro__body p:first-child::first-letter {
+  float: left;
+  margin: 0.5cqw 1cqw 0 0;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 9.6cqw;
+  line-height: 0.8;
+  color: #fff6e6;
+}
+
+.intro__team {
+  margin-top: auto;
+  padding-top: 3cqw;
+  border-top: 1px solid rgba(29, 10, 5, 0.55);
+}
+
+.intro__team-title {
+  margin: 0 0 2cqw;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 2.4cqw;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #fff6e6;
+}
+
+.intro__team ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+}
+
+.intro__name {
+  display: block;
+  font-size: 3.9cqw;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.intro__role {
+  display: block;
+  margin-top: 0.6cqw;
+  font-family: 'Cinzel', serif;
+  font-size: 2.1cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* ---------- ¿Qué es la saga? (páginas 3 a 9) ---------- */
+
+.saga {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10cqw 10cqw 12cqw;
+  color: #1d0a05;
+}
+
+.saga__kicker,
+.saga__running {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 2.2cqw;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #fff6e6;
+}
+
+.saga__running {
+  margin-bottom: 5cqw;
+  padding-bottom: 2.4cqw;
+  border-bottom: 1px solid rgba(29, 10, 5, 0.55);
+}
+
+.saga__title {
+  margin: 1.6cqw 0 5cqw;
+  padding-bottom: 3cqw;
+  border-bottom: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 7cqw;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.saga__body p {
+  margin: 0 0 2.6cqw;
+  font-size: 3.5cqw;
+  font-weight: 600;
+  line-height: 1.36;
+}
+
+/* Capitular */
+.saga--first .saga__body p:first-child::first-letter {
+  float: left;
+  margin: 0.5cqw 1cqw 0 0;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 9.6cqw;
+  line-height: 0.8;
+  color: #fff6e6;
+}
+
+.saga__quote {
+  margin: auto 0 0;
+  padding: 3cqw 0 0 4cqw;
+  border-left: 0.5cqw solid #fff6e6;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 5.6cqw;
+  line-height: 1.15;
+  color: #fff6e6;
+  padding-top: 0;
+}
+
+/* ---------- Sinopsis de los tomos ---------- */
+
+.saga__title--book {
+  font-size: 5.8cqw;
+}
+
+.saga__sub {
+  margin: 0 0 1.6cqw;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 2.6cqw;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #fff6e6;
+}
+.saga__body p + .saga__sub {
+  margin-top: 4.4cqw;
+}
+
+/* Las citas dentro del texto no se empujan al pie */
+.saga__body .saga__quote {
+  margin: 4cqw 0 0;
+  font-size: 4.6cqw;
+}
+
+/* ---------- Próximo libro ---------- */
+
+.next-book {
+  justify-content: center;
+  text-align: center;
+}
+
+.next-book__title {
+  margin: 4cqw 0;
+  padding: 4cqw 0;
+  border-top: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  border-bottom: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 6.4cqw;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.next-book__note {
+  margin: 0;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 4.4cqw;
+}
+
+/* Frases del libro */
+.next-book__quotes {
+  list-style: none;
+  margin: 7cqw 0 0;
+  padding: 0;
+  display: grid;
+  gap: 3.4cqw;
+}
+.next-book__quotes li {
+  font-style: italic;
+  font-weight: 600;
+  font-size: 4cqw;
+  line-height: 1.25;
+  color: #fff6e6;
+  text-wrap: balance;
+}
+.next-book__quotes li + li::before {
+  content: '';
+  display: block;
+  width: 9cqw;
+  margin: 0 auto 3.4cqw;
+  border-top: 1px solid rgba(29, 10, 5, 0.55);
+}
+
+/* ---------- Apertura de cada sinopsis: título y tapa ---------- */
+
+.book-opening .saga__title {
+  margin-bottom: 0;
+}
+
+.book-opening__figure {
+  flex: 1;
+  min-height: 0;
+  margin: 5cqw 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-opening__cover {
+  display: block;
+  height: 60cqw;
+  width: auto;
+  box-shadow:
+    0 0 0 1px rgba(29, 10, 5, 0.35),
+    0 2cqw 5cqw rgba(29, 10, 5, 0.55);
+}
+
+.book-opening__figure figcaption {
+  margin-top: 3.4cqw;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 3cqw;
+  text-align: center;
+}
+
+/* ---------- Biografías ---------- */
+
+/* Las fotos ya vienen en blanco y negro; el filtro lo garantiza si se cambia el archivo */
+.bio__photo {
+  height: 66cqw;
+  filter: grayscale(1);
+}
+
+.bio__list {
+  margin: 0 0 2.6cqw;
+  padding: 0 0 0 4cqw;
+  list-style: none;
+  border-left: 0.5cqw solid #fff6e6;
+  font-size: 3.5cqw;
+  font-weight: 600;
+  line-height: 1.36;
+}
+.bio__list li + li {
+  margin-top: 1cqw;
+}
+
+.saga__body a {
+  color: #fff6e6;
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
+  cursor: pointer;
+}
+
+/* ---------- Actividad de la corporación ---------- */
+
+.activity__opening {
+  margin: auto 0;
+}
+
+.activity__title {
+  margin: 4cqw 0;
+  padding: 5cqw 0;
+  border-top: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  border-bottom: 0.4cqw solid rgba(29, 10, 5, 0.75);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 6.2cqw;
+  line-height: 1.16;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.activity__byline {
+  margin: 0;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 3.6cqw;
+}
+
+.activity__heading {
+  margin: 0 0 5cqw;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Canales de distribución: mismo formato que los pasos del taller */
+.activity__steps--channels p {
+  font-size: 3.5cqw;
+}
+.activity__channel {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 4.2cqw;
+  line-height: 1.2;
+}
+.activity a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
+  cursor: pointer;
+}
+
+/* Ilustraciones */
+.activity__art {
+  flex: none;
+  width: 17cqw;
+  height: 17cqw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1d0a05;
+  color: #fff6e6;
+  box-shadow: 0 1.2cqw 3cqw rgba(29, 10, 5, 0.45);
+}
+.activity__art svg,
+.activity__art img {
+  width: 58%;
+  height: 58%;
+}
+.activity__art--large {
+  width: 40cqw;
+  height: 40cqw;
+}
+
+/* Pasos del taller */
+.activity__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3.6cqw;
+}
+.activity__steps li {
+  display: flex;
+  align-items: center;
+  gap: 5cqw;
+}
+.activity__steps p {
+  margin: 0;
+  font-size: 4cqw;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Otras actividades */
+.activity__feature {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqw;
+  text-align: center;
+}
+.activity__feature p {
+  margin: 0;
+  font-size: 4.6cqw;
+  font-weight: 600;
+  line-height: 1.3;
+}

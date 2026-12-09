@@ -1,0 +1,5 @@
+node_modules/
+dist/
+release/
+# Material fuente (PDFs de ~50 MB): no se usa en la web y excede los límites de GitHub
+documentos/
