@@ -23,7 +23,7 @@ export function Cover() {
       </h1>
 
       <div className="cover__band">
-        <p className="cover__byline">Vagabond Spring Corporation &amp; Max Taylor</p>
+        <p className="cover__byline">Vagabond Spring &amp; Max Taylor Corporation</p>
         <ol className="cover__tomos">
           {tomos.map((tomo) => (
             <li key={tomo.etiqueta}>

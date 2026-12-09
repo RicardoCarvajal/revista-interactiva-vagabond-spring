@@ -726,7 +726,7 @@ body {
 }
 
 .saga__body a {
-  color: #fff6e6;
+  color: #000;
   text-decoration: underline;
   text-underline-offset: 0.5cqw;
   cursor: pointer;

@@ -99,7 +99,7 @@ const biografias: Biografia[] = [
     ],
   },
   {
-    etiqueta: 'La agente literaria',
+    etiqueta: 'Directora General',
     nombre: 'Catalina Magallanes',
     foto: fotoCatalina,
     paginas: [
@@ -119,11 +119,11 @@ const biografias: Biografia[] = [
       <>
         <p>
           Hoy dirige la edición, gestión, organización, acuerdos y lanzamientos de los libros
-          publicados bajo Vagabond Spring &amp; Max Taylor, corporación que cofundó en octubre de
+          publicados bajo Vagabond Spring &amp; Max Taylor Corporation, que cofundó en octubre de
           2026.
         </p>
         <p>
-          Desde entonces trabaja para el autor y en la corporación, y ya se han concretado las
+          Trabaja para el autor en calidad de agente literaria, y ya se han concretado las
           siguientes publicaciones de la saga Vagabond Spring:
         </p>
         <ul className="bio__list">
@@ -143,11 +143,11 @@ const biografias: Biografia[] = [
       </>,
       <>
         <p>
-          Su actividad paralela y filosofía de vida es la ONG INTEGRA (
+          Su actividad paralela y filosofía de vida es la ONG INTEGRA{' '}
           <a href="https://www.asointegracion.org" target="_blank" rel="noreferrer">
             www.asointegracion.org
           </a>
-          ), que preside y dirige desde 2008, dedicada a la defensa de los derechos de las
+          , que preside y dirige desde 2008, dedicada a la defensa de los derechos de las
           personas inmigrantes y a la educación de niños y niñas excluidos del sistema.
         </p>
         <p>

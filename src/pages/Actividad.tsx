@@ -103,7 +103,7 @@ export function actividadPages(primerFolio: number): ReactNode[] {
     <div className="activity__opening">
       <p className="saga__kicker">La corporación</p>
       <h2 className="activity__title">{TITULO}</h2>
-      <p className="activity__byline">Vagabond Spring Corporation</p>
+      <p className="activity__byline">Vagabond Spring &amp; Max Taylor Corporation</p>
     </div>,
 
     // Distribución
