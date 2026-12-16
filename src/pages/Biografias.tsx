@@ -137,7 +137,7 @@ const biografias: Biografia[] = [
             Vagabond Spring: <em>Exiled Summer</em> (Tomo III)
           </li>
           <li>
-            <em>The Seven Books of plenitud</em> (próxima publicación)
+            <em>The Seventh Book of Plenitudes</em> (próxima publicación)
           </li>
         </ul>
       </>,

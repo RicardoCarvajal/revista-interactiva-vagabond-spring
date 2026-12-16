@@ -166,7 +166,7 @@ function Proximamente({ folio }: { folio: number; 'data-indice'?: string }) {
   return (
     <article className="saga next-book">
       <p className="saga__kicker">Próximamente</p>
-      <h2 className="next-book__title">The Seven Books of plenitud</h2>
+      <h2 className="next-book__title">The Seventh Book of Plenitudes</h2>
       <p className="next-book__note">El próximo libro, por salir</p>
       <ul className="next-book__quotes">
         {frasesProximoLibro.map((frase) => (
@@ -220,7 +220,7 @@ export function sinopsisPages(primerFolio: number): ReactNode[] {
   result.push(
     <Proximamente
       folio={primerFolio + result.length}
-      data-indice="Próximamente: The Seven Books of plenitud"
+      data-indice="Próximamente: The Seventh Book of Plenitudes"
     />,
   )
   return result
